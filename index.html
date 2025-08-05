@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flocus - Focus Timer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        .header {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            letter-spacing: -2px;
+        }
+
+        .tagline {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .quote {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            text-align: right;
+            font-style: italic;
+            opacity: 0.9;
+            max-width: 300px;
+        }
+
+        .main-content {
+            text-align: center;
+            z-index: 10;
+        }
+
+        .question {
+            font-size: 2.5rem;
+            font-weight: 300;
+            margin-bottom: 40px;
+            opacity: 0.95;
+        }
+
+        .timer-modes {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 12px 25px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            font-size: 1rem;
+        }
+
+        .mode-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .mode-btn.active {
+            background: #6366f1;
+            border-color: #6366f1;
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+        }
+
+        .timer-display {
+            font-size: 8rem;
+            font-weight: 900;
+            margin: 40px 0;
+            text-shadow: 0 0 30px rgba(255,255,255,0.3);
+            letter-spacing: -5px;
+            font-family: 'Impact', 'Arial Black', sans-serif;
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .control-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            font-weight: 600;
+            min-width: 100px;
+        }
+
+        .start-btn {
+            background: #6366f1;
+            color: white;
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+        }
+
+        .start-btn:hover:not(:disabled) {
+            background: #5855eb;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(99, 102, 241, 0.4);
+        }
+
+        .secondary-btn {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .secondary-btn:hover:not(:disabled) {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .settings-panel {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            transition: right 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .settings-panel.open {
+            right: 0;
+        }
+
+        .stats-panel {
+            position: fixed;
+            top: 0;
+            left: -400px;
+            width: 400px;
+            height: 100vh;
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            transition: left 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .stats-panel.open {
+            left: 0;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .panel-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: background 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .setting-group {
+            margin-bottom: 25px;
+        }
+
+        .setting-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.9);
+        }
+
+        .setting-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1rem;
+        }
+
+        .setting-input:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .bottom-controls {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .bottom-right-controls {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .icon-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            font-size: 1.2rem;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .stats-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stats-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #6366f1;
+        }
+
+        .stats-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stats-label {
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        .session-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.2rem;
+            opacity: 0.7;
+            margin-top: 200px;
+        }
+
+        .mode-settings {
+            display: none;
+        }
+
+        .mode-settings.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .timer-display {
+                font-size: 5rem;
+            }
+            
+            .question {
+                font-size: 1.8rem;
+            }
+            
+            .settings-panel, .stats-panel {
+                width: 100%;
+            }
+            
+            .header {
+                top: 20px;
+                left: 20px;
+            }
+            
+            .quote {
+                top: 20px;
+                right: 20px;
+                font-size: 0.8rem;
+            }
+        }
+
+        .progress-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 400px;
+            z-index: 1;
+        }
+
+        .progress-ring circle {
+            fill: none;
+            stroke: rgba(255,255,255,0.1);
+            stroke-width: 3;
+        }
+
+        .progress-ring .progress {
+            stroke: #6366f1;
+            stroke-linecap: round;
+            transition: stroke-dasharray 1s ease;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .timer-display.running {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">flocus</div>
+            <div class="tagline">by GRIDFITI</div>
+        </div>
+
+        <div class="quote">
+            "The will to win,<br>begins within"
+        </div>
+
+        <div class="main-content">
+            <div class="question">What do you want to focus on? ✏️</div>
+            
+            <div class="timer-modes">
+                <button class="mode-btn active" data-mode="focus">Focus</button>
+                <button class="mode-btn" data-mode="short-break">Short Break</button>
+                <button class="mode-btn" data-mode="long-break">Long Break</button>
+                <button class="mode-btn" data-mode="stopwatch">Stopwatch</button>
+            </div>
+
+            <div class="timer-display" id="timerDisplay">25:00</div>
+            
+            <div class="controls">
+                <button class="control-btn start-btn" id="startBtn">Start</button>
+                <button class="control-btn secondary-btn" id="pauseBtn" style="display: none;">Pause</button>
+                <button class="control-btn secondary-btn" id="resetBtn">Reset</button>
+                <button class="control-btn secondary-btn" id="skipBtn" style="display: none;">Skip</button>
+            </div>
+
+            <div class="session-indicator" id="sessionIndicator">
+                Pomodoro Session 1 of 4
+            </div>
+        </div>
+
+        <div class="bottom-controls">
+            <button class="icon-btn" id="statsBtn">📊</button>
+            <button class="icon-btn" id="audioBtn">🔊</button>
+        </div>
+
+        <div class="bottom-right-controls">
+            <button class="icon-btn">🎁</button>
+            <button class="icon-btn" id="settingsBtn">⚙️</button>
+            <button class="icon-btn">⛶</button>
+        </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div class="settings-panel" id="settingsPanel">
+        <div class="panel-header">
+            <div class="panel-title">Settings</div>
+            <button class="close-btn" id="closeSettings">×</button>
+        </div>
+        
+        <div class="mode-settings active" id="pomodoroSettings">
+            <div class="setting-group">
+                <label class="setting-label">Focus Duration (minutes)</label>
+                <input type="number" class="setting-input" id="focusDuration" value="25" min="1" max="120">
+            </div>
+            
+            <div class="setting-group">
+                <label class="setting-label">Short Break Duration (minutes)</label>
+                <input type="number" class="setting-input" id="shortBreakDuration" value="5" min="1" max="30">
+            </div>
+            
+            <div class="setting-group">
+                <label class="setting-label">Long Break Duration (minutes)</label>
+                <input type="number" class="setting-input" id="longBreakDuration" value="15" min="1" max="60">
+            </div>
+            
+            <div class="setting-group">
+                <label class="setting-label">Sessions until Long Break</label>
+                <input type="number" class="setting-input" id="sessionsUntilLongBreak" value="4" min="2" max="10">
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Panel -->
+    <div class="stats-panel" id="statsPanel">
+        <div class="panel-header">
+            <div class="panel-title">Statistics</div>
+            <button class="close-btn" id="closeStats">×</button>
+        </div>
+        
+        <div class="stats-card">
+            <div class="stats-title">Today</div>
+            <div class="stats-value" id="todayHours">0.0</div>
+            <div class="stats-label">hours focused</div>
+        </div>
+        
+        <div class="stats-card">
+            <div class="stats-title">This Week</div>
+            <div class="stats-value" id="weekHours">0.0</div>
+            <div class="stats-label">hours focused</div>
+        </div>
+        
+        <div class="stats-card">
+            <div class="stats-title">Sessions Today</div>
+            <div class="stats-value" id="todaySessions">0</div>
+            <div class="stats-label">completed sessions</div>
+        </div>
+        
+        <div class="stats-card">
+            <div class="stats-title">Current Streak</div>
+            <div class="stats-value" id="currentStreak">0</div>
+            <div class="stats-label">days</div>
+        </div>
+
+        <div class="stats-card">
+            <div class="stats-title">Daily Focus Time (Last 7 Days)</div>
+            <div id="dailyChart"></div>
+        </div>
+    </div>
+
+    <script>
+        class FocusTimer {
+            constructor() {
+                this.currentMode = 'focus';
+                this.isRunning = false;
+                this.isPaused = false;
+                this.timeLeft = 25 * 60; // 25 minutes in seconds
+                this.totalTime = 25 * 60;
+                this.currentSession = 1;
+                this.interval = null;
+                this.isStopwatch = false;
+                this.stopwatchTime = 0;
+                
+                // Settings
+                this.settings = {
+                    focusDuration: 25,
+                    shortBreakDuration: 5,
+                    longBreakDuration: 15,
+                    sessionsUntilLongBreak: 4
+                };
+                
+                // Initialize stats
+                this.stats = {
+                    daily: {},
+                    totalSessions: 0,
+                    lastActiveDate: new Date().toDateString()
+                };
+                
+                this.loadSettings();
+                this.loadStats();
+                this.initializeElements();
+                this.bindEvents();
+                this.updateDisplay();
+                this.updateStats();
+                this.updateSessionIndicator();
+                
+                console.log('FocusTimer initialized');
+            }
+
+            initializeElements() {
+                this.timerDisplay = document.getElementById('timerDisplay');
+                this.startBtn = document.getElementById('startBtn');
+                this.pauseBtn = document.getElementById('pauseBtn');
+                this.resetBtn = document.getElementById('resetBtn');
+                this.skipBtn = document.getElementById('skipBtn');
+                this.sessionIndicator = document.getElementById('sessionIndicator');
+                this.settingsPanel = document.getElementById('settingsPanel');
+                this.statsPanel = document.getElementById('statsPanel');
+                
+                // Settings inputs
+                this.focusDurationInput = document.getElementById('focusDuration');
+                this.shortBreakDurationInput = document.getElementById('shortBreakDuration');
+                this.longBreakDurationInput = document.getElementById('longBreakDuration');
+                this.sessionsUntilLongBreakInput = document.getElementById('sessionsUntilLongBreak');
+                
+                // Stats elements
+                this.todayHoursElement = document.getElementById('todayHours');
+                this.weekHoursElement = document.getElementById('weekHours');
+                this.todaySessionsElement = document.getElementById('todaySessions');
+                this.currentStreakElement = document.getElementById('currentStreak');
+                
+                console.log('Elements initialized:', {
+                    startBtn: !!this.startBtn,
+                    pauseBtn: !!this.pauseBtn,
+                    resetBtn: !!this.resetBtn,
+                    timerDisplay: !!this.timerDisplay
+                });
+            }
+
+            bindEvents() {
+                // Timer controls
+                this.startBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.toggleTimer();
+                });
+                
+                this.resetBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.resetTimer();
+                });
+                
+                this.skipBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.skipSession();
+                });
+                
+                // Mode buttons
+                document.querySelectorAll('.mode-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        this.switchMode(e.target.dataset.mode);
+                    });
+                });
+                
+                // Panel controls
+                document.getElementById('settingsBtn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.togglePanel('settings');
+                });
+                
+                document.getElementById('statsBtn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.togglePanel('stats');
+                });
+                
+                document.getElementById('closeSettings').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.closePanel('settings');
+                });
+                
+                document.getElementById('closeStats').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.closePanel('stats');
+                });
+                
+                // Settings inputs
+                this.focusDurationInput.addEventListener('change', () => this.updateSettings());
+                this.shortBreakDurationInput.addEventListener('change', () => this.updateSettings());
+                this.longBreakDurationInput.addEventListener('change', () => this.updateSettings());
+                this.sessionsUntilLongBreakInput.addEventListener('change', () => this.updateSettings());
+                
+                // Keyboard shortcuts
+                document.addEventListener('keydown', (e) => {
+                    if (e.code === 'Space' && !e.target.matches('input')) {
+                        e.preventDefault();
+                        this.toggleTimer();
+                    }
+                });
+                
+                console.log('Events bound successfully');
+            }
+
+            switchMode(mode) {
+                if (this.isRunning) return;
+                
+                // Update active button
+                document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+                
+                this.currentMode = mode;
+                this.isStopwatch = mode === 'stopwatch';
+                
+                if (this.isStopwatch) {
+                    this.stopwatchTime = 0;
+                    this.updateDisplay();
+                    this.sessionIndicator.textContent = 'Stopwatch Mode';
+                    this.skipBtn.style.display = 'none';
+                } else {
+                    this.setTimeForMode(mode);
+                    this.updateSessionIndicator();
+                    this.skipBtn.style.display = this.currentMode !== 'focus' ? 'inline-block' : 'none';
+                }
+                
+                this.updateProgressCircle();
+            }
+
+            setTimeForMode(mode) {
+                let duration;
+                switch(mode) {
+                    case 'focus':
+                        duration = this.settings.focusDuration;
+                        break;
+                    case 'short-break':
+                        duration = this.settings.shortBreakDuration;
+                        break;
+                    case 'long-break':
+                        duration = this.settings.longBreakDuration;
+                        break;
+                }
+                
+                this.timeLeft = duration * 60;
+                this.totalTime = duration * 60;
+                this.updateDisplay();
+            }
+
+            toggleTimer() {
+                console.log('Toggle timer called, isRunning:', this.isRunning);
+                
+                if (this.isRunning) {
+                    this.pauseTimer();
+                } else {
+                    this.startTimer();
+                }
+            }
+
+            startTimer() {
+                console.log('Starting timer');
+                this.isRunning = true;
+                this.isPaused = false;
+                this.startBtn.textContent = 'Pause';
+                this.timerDisplay.classList.add('running');
+                
+                this.interval = setInterval(() => {
+                    if (this.isStopwatch) {
+                        this.stopwatchTime++;
+                        this.updateDisplay();
+                    } else {
+                        this.timeLeft--;
+                        this.updateDisplay();
+                        this.updateProgressCircle();
+                        
+                        if (this.timeLeft <= 0) {
+                            this.completeSession();
+                        }
+                    }
+                }, 1000);
+            }
+
+            pauseTimer() {
+                console.log('Pausing timer');
+                this.isRunning = false;
+                this.isPaused = true;
+                this.startBtn.textContent = 'Resume';
+                this.timerDisplay.classList.remove('running');
+                clearInterval(this.interval);
+            }
+
+            resetTimer() {
+                console.log('Resetting timer');
+                this.isRunning = false;
+                this.isPaused = false;
+                this.startBtn.textContent = 'Start';
+                this.timerDisplay.classList.remove('running');
+                clearInterval(this.interval);
+                
+                if (this.isStopwatch) {
+                    this.stopwatchTime = 0;
+                } else {
+                    this.setTimeForMode(this.currentMode);
+                }
+                
+                this.updateDisplay();
+                this.updateProgressCircle();
+            }
+
+            skipSession() {
+                if (this.currentMode === 'focus') return;
+                
+                this.completeSession();
+            }
+
+            completeSession() {
+                this.isRunning = false;
+                this.startBtn.textContent = 'Start';
+                this.timerDisplay.classList.remove('running');
+                clearInterval(this.interval);
+                
+                if (this.currentMode === 'focus' || this.isStopwatch) {
+                    // Record focus time
+                    const focusTime = this.isStopwatch ? this.stopwatchTime : this.settings.focusDuration * 60;
+                    this.recordFocusTime(focusTime);
+                }
+                
+                if (!this.isStopwatch) {
+                    this.moveToNextSession();
+                }
+                
+                this.updateStats();
+            }
+
+            moveToNextSession() {
+                if (this.currentMode === 'focus') {
+                    // Check if it's time for long break
+                    if (this.currentSession % this.settings.sessionsUntilLongBreak === 0) {
+                        this.switchMode('long-break');
+                    } else {
+                        this.switchMode('short-break');
+                    }
+                } else {
+                    // Move to next focus session
+                    this.currentSession++;
+                    this.switchMode('focus');
+                }
+            }
+
+            updateDisplay() {
+                if (this.isStopwatch) {
+                    this.timerDisplay.textContent = this.formatTime(this.stopwatchTime);
+                } else {
+                    this.timerDisplay.textContent = this.formatTime(this.timeLeft);
+                }
+            }
+
+            updateProgressCircle() {
+                if (this.isStopwatch) {
+                    this.progressCircle.style.strokeDashoffset = 2 * Math.PI * 180;
+                    return;
+                }
+                
+                const circumference = 2 * Math.PI * 180;
+                const progress = (this.totalTime - this.timeLeft) / this.totalTime;
+                const offset = circumference - (progress * circumference);
+                this.progressCircle.style.strokeDashoffset = offset;
+            }
+
+            updateSessionIndicator() {
+                if (this.isStopwatch) {
+                    this.sessionIndicator.textContent = 'Stopwatch Mode';
+                    return;
+                }
+                
+                let text = '';
+                switch(this.currentMode) {
+                    case 'focus':
+                        text = `Focus Session ${this.currentSession}`;
+                        break;
+                    case 'short-break':
+                        text = 'Short Break';
+                        break;
+                    case 'long-break':
+                        text = 'Long Break';
+                        break;
+                }
+                this.sessionIndicator.textContent = text;
+            }
+
+            formatTime(seconds) {
+                const minutes = Math.floor(seconds / 60);
+                const remainingSeconds = seconds % 60;
+                return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+            }
+
+            togglePanel(panel) {
+                if (panel === 'settings') {
+                    this.settingsPanel.classList.toggle('open');
+                    this.statsPanel.classList.remove('open');
+                } else if (panel === 'stats') {
+                    this.statsPanel.classList.toggle('open');
+                    this.settingsPanel.classList.remove('open');
+                    this.updateStats();
+                }
+            }
+
+            closePanel(panel) {
+                if (panel === 'settings') {
+                    this.settingsPanel.classList.remove('open');
+                } else if (panel === 'stats') {
+                    this.statsPanel.classList.remove('open');
+                }
+            }
+
+            updateSettings() {
+                this.settings.focusDuration = parseInt(this.focusDurationInput.value);
+                this.settings.shortBreakDuration = parseInt(this.shortBreakDurationInput.value);
+                this.settings.longBreakDuration = parseInt(this.longBreakDurationInput.value);
+                this.settings.sessionsUntilLongBreak = parseInt(this.sessionsUntilLongBreakInput.value);
+                
+                this.saveSettings();
+                
+                if (!this.isRunning && !this.isStopwatch) {
+                    this.setTimeForMode(this.currentMode);
+                }
+            }
+
+            saveSettings() {
+                const data = {
+                    settings: this.settings,
+                    timestamp: Date.now()
+                };
+                
+                try {
+                    // Save to memory instead of localStorage
+                    this.savedSettings = data;
+                } catch (e) {
+                    console.log('Settings saved to memory');
+                }
+            }
+
+            loadSettings() {
+                try {
+                    // Load from memory if available
+                    if (this.savedSettings) {
+                        this.settings = { ...this.settings, ...this.savedSettings.settings };
+                    }
+                } catch (e) {
+                    console.log('Using default settings');
+                }
+                
+                // Update input values
+                setTimeout(() => {
+                    if (this.focusDurationInput) {
+                        this.focusDurationInput.value = this.settings.focusDuration;
+                        this.shortBreakDurationInput.value = this.settings.shortBreakDuration;
+                        this.longBreakDurationInput.value = this.settings.longBreakDuration;
+                        this.sessionsUntilLongBreakInput.value = this.settings.sessionsUntilLongBreak;
+                    }
+                }, 100);
+            }
+
+            recordFocusTime(seconds) {
+                const today = new Date().toDateString();
+                
+                if (!this.stats) {
+                    this.stats = {
+                        daily: {},
+                        totalSessions: 0,
+                        lastActiveDate: today
+                    };
+                }
+                
+                if (!this.stats.daily[today]) {
+                    this.stats.daily[today] = {
+                        focusTime: 0,
+                        sessions: 0
+                    };
+                }
+                
+                this.stats.daily[today].focusTime += seconds;
+                this.stats.daily[today].sessions += 1;
+                this.stats.totalSessions += 1;
+                this.stats.lastActiveDate = today;
+                
+                this.saveStats();
+            }
+
+            updateStats() {
+                if (!this.stats) {
+                    this.stats = {
+                        daily: {},
+                        totalSessions: 0,
+                        lastActiveDate: new Date().toDateString()
+                    };
+                }
+                
+                const today = new Date().toDateString();
+                const todayStats = this.stats.daily[today] || { focusTime: 0, sessions: 0 };
+                
+                // Today's stats
+                this.todayHoursElement.textContent = (todayStats.focusTime / 3600).toFixed(1);
+                this.todaySessionsElement.textContent = todayStats.sessions;
+                
+                // Weekly stats
+                const weeklyTime = this.getWeeklyFocusTime();
+                this.weekHoursElement.textContent = (weeklyTime / 3600).toFixed(1);
+                
+                // Streak calculation
+                const streak = this.calculateStreak();
+                this.currentStreakElement.textContent = streak;
+                
+                // Daily chart (simple text representation)
+                this.updateDailyChart();
+            }
+
+            getWeeklyFocusTime() {
+                const now = new Date();
+                let totalTime = 0;
+                
+                for (let i = 0; i < 7; i++) {
+                    const date = new Date(now);
+                    date.setDate(date.getDate() - i);
+                    const dateString = date.toDateString();
+                    
+                    if (this.stats.daily[dateString]) {
+                        totalTime += this.stats.daily[dateString].focusTime;
+                    }
+                }
+                
+                return totalTime;
+            }
+
+            calculateStreak() {
+                const now = new Date();
+                let streak = 0;
+                
+                for (let i = 0; i < 365; i++) {
+                    const date = new Date(now);
+                    date.setDate(date.getDate() - i);
+                    const dateString = date.toDateString();
+                    
+                    if (this.stats.daily[dateString] && this.stats.daily[dateString].focusTime > 0) {
+                        streak++;
+                    } else {
+                        break;
+                    }
+                }
+                
+                return streak;
+            }
+
+            updateDailyChart() {
+                const chartElement = document.getElementById('dailyChart');
+                if (!chartElement) return;
+                
+                const now = new Date();
+                let chartHTML = '<div style="display: flex; gap: 5px; align-items: end; height: 60px; margin-top: 10px;">';
+                
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date(now);
+                    date.setDate(date.getDate() - i);
+                    const dateString = date.toDateString();
+                    
+                    const dayStats = this.stats.daily[dateString] || { focusTime: 0 };
+                    const hours = dayStats.focusTime / 3600;
+                    const height = Math.min(hours * 20, 50); // Max height 50px
+                    
+                    const dayName = date.toLocaleDateString('en', { weekday: 'short' });
+                    
+                    chartHTML += `
+                        <div style="display: flex; flex-direction: column; align-items: center; flex: 1;">
+                            <div style="width: 100%; background: #6366f1; height: ${height}px; border-radius: 2px; margin-bottom: 5px; min-height: 2px;"></div>
+                            <div style="font-size: 0.7rem; opacity: 0.7;">${dayName}</div>
+                        </div>
+                    `;
+                }
+                
+                chartHTML += '</div>';
+                chartElement.innerHTML = chartHTML;
+            }
+
+            saveStats() {
+                try {
+                    // Save to memory instead of localStorage
+                    this.savedStats = {
+                        stats: this.stats,
+                        timestamp: Date.now()
+                    };
+                } catch (e) {
+                    console.log('Stats saved to memory');
+                }
+            }
+
+            loadStats() {
+                try {
+                    // Load from memory if available
+                    if (this.savedStats) {
+                        this.stats = this.savedStats.stats;
+                    } else {
+                        this.stats = {
+                            daily: {},
+                            totalSessions: 0,
+                            lastActiveDate: new Date().toDateString()
+                        };
+                    }
+                } catch (e) {
+                    this.stats = {
+                        daily: {},
+                        totalSessions: 0,
+                        lastActiveDate: new Date().toDateString()
+                    };
+                }
+            }
+        }
+
+        // Initialize the timer when the page loads
+        let focusTimer;
+        document.addEventListener('DOMContentLoaded', () => {
+            focusTimer = new FocusTimer();
+            window.focusTimer = focusTimer;
+            
+            // Add some demo data after initialization
+            setTimeout(() => {
+                const now = new Date();
+                
+                // Add some demo focus sessions for the past week
+                for (let i = 1; i < 7; i++) {
+                    const date = new Date(now);
+                    date.setDate(date.getDate() - i);
+                    const dateString = date.toDateString();
+                    
+                    if (!focusTimer.stats.daily[dateString]) {
+                        focusTimer.stats.daily[dateString] = {
+                            focusTime: Math.random() * 7200 + 1800, // 0.5 to 2.5 hours
+                            sessions: Math.floor(Math.random() * 8) + 1 // 1 to 8 sessions
+                        };
+                    }
+                }
+                
+                focusTimer.saveStats();
+                focusTimer.updateStats();
+            }, 500);
+        });
+    </script>
+</body>
+</html>
